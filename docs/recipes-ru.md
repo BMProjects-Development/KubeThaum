@@ -1,6 +1,6 @@
 # KubeThaum: рецепты для сборки
 
-[English](recipes-en.md) · [Исследования](guide-ru.md) · [Главная](../README.md)
+[English](recipes-en.md) · [Исследования](guide-ru.md) · [Главная](../README.md) · [Данные, прогресс и события](api-ru.md)
 
 Допустим, вы хотите добавить превращение железа в золото, удешевить алхимию
 и поменять бонусы адской печи. Ниже — отдельные примеры для этих задач.
@@ -327,10 +327,35 @@ ServerEvents.generateData('after_mods', event => {
 
 Тауматорий использует рецепты тигля, адская печь — обычную переплавку и бонусы
 из примеров выше. Эссенциеплавильня работает с аспектами предметов, центрифуга —
-с составом аспектов. Отдельных рецептов для них нет; эти скрипты не меняют
-правила аспектов или скорость плавки.
+с составом аспектов. Для изменения аспектов и скорости плавки используйте [карты данных](api-ru.md#maps).
 
 После `/reload` проверьте рецепт в игре и загляните в `kubejs/logs/server.log`
 при ошибке. Дополнительные сообщения есть в `logs/latest.log`.
 `/kubethaum check` проверяет исследования и синтаксис серверных скриптов,
 но не выполняет обработчики рецептов и генерации данных.
+
+## Ремонт на матрице
+
+`infusion_patch(patch, catalyst, components, aspects)` применяет изменения компонентов к центральному предмету. Пример сбрасывает урон. Передайте объект компонентов, ингредиент, список из 1–64 ингредиентов и непустую стоимость в аспектах. Доступны `.instability(0..100)` и `.research(id[, stage])`, как у обычной инфузии.
+
+```js
+ServerEvents.recipes(e => {
+  e.recipes.thaumaturge.infusion_patch(
+    { 'minecraft:damage': 0 }, 'minecraft:iron_pickaxe',
+    ['minecraft:iron_ingot'], { 'thaumaturge:ordo': 2 }
+  ).instability(1).research('thaumaturge:metallurgy').id('pack:repair')
+
+  e.recipes.thaumaturge.arcane_workbench_shapeless(
+    'minecraft:packed_ice', ['minecraft:ice'], 3
+  ).group('frost').id('pack:freeze')
+})
+```
+
+Для обоих типов рецептов верстака используйте `.group(строка)` для группировки рецептов в книге. Конструктор с изменением компонентов сохраняет тип `thaumaturge:infusion`. Используйте его при фильтрации. Укажите ровно одно поле из `result` и `catalyst_patch`. Чтобы изменить или удалить существующий рецепт из датапака, выберите одну операцию.
+
+```js
+ServerEvents.recipes(e => {
+  e.replaceInput({ id: 'pack:repair' }, 'minecraft:iron_ingot', 'minecraft:diamond')
+  // e.remove({ id: 'pack:repair' })
+})
+```

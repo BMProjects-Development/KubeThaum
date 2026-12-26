@@ -25,6 +25,11 @@ final class RecipeSmoke {
             var json = Recipe.CODEC.encodeStart(ops, recipe).getOrThrow();
             Recipe.CODEC.parse(ops, json).getOrThrow();
         }
+        var repair = Recipe.CODEC.encodeStart(ops, get(server, "kubethaum:repair")).getOrThrow().getAsJsonObject();
+        require(repair.has("catalyst_patch") && !repair.has("result") && repair.has("research"), "patch builder");
+        Recipe.CODEC.parse(ops, repair).getOrThrow();
+        var freeze = Recipe.CODEC.encodeStart(ops, get(server, "kubethaum:freeze")).getOrThrow().getAsJsonObject();
+        require(freeze.get("group").getAsString().equals("frost"), "arcane options");
         var edited = (CrucibleRecipe) get(server, "kubethaum:recipe_edit");
         var json = Recipe.CODEC.encodeStart(ops, edited).getOrThrow().getAsJsonObject();
         require(json.getAsJsonArray("aspects").get(0).getAsJsonObject().get("amount").getAsInt() == 8, "aspect scaling and rounding");
@@ -49,6 +54,8 @@ final class RecipeSmoke {
         var shaped = Recipe.CODEC.encodeStart(ops, get(server, "kubethaum:shaped_edit")).getOrThrow().getAsJsonObject();
         require(shaped.getAsJsonObject("key").toString().contains("copper_ingot") && shaped.get("vis").getAsInt() == 30
             && shaped.getAsJsonArray("crystals").get(0).getAsJsonObject().get("amount").getAsInt() == 4, "shaped map replacement, vis and crystals");
+        var custom = Items.ANDESITE.builtInRegistryHolder().getData(InfernalBonus.DATA_MAP);
+        require(custom != null && custom.size() == 1 && custom.getFirst().chance() == 0.3f, "generated bonus map");
         var bonuses = Items.COBBLESTONE.builtInRegistryHolder().getData(InfernalBonus.DATA_MAP);
         require(bonuses != null && bonuses.size() == 2 && bonuses.getFirst().items().contains(Items.GOLD_NUGGET.builtInRegistryHolder())
             && bonuses.getFirst().count().sample(net.minecraft.util.RandomSource.create()) == 3 && bonuses.getFirst().chance() == 0.75f

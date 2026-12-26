@@ -123,6 +123,7 @@ public final class KubeThaumSmoke {
             }
         } finally { buffer.release(); }
         try {
+            IntegrationSmoke.verify(player);
             RecipeSmoke.verify(helper.getLevel().getServer());
             ScriptCheckSmoke.verify(helper.getLevel().getServer());
         }
@@ -132,7 +133,7 @@ public final class KubeThaumSmoke {
         helper.succeedWhen(() -> {
             if (!reload.isDone()) throw new GameTestAssertException("Waiting for recipe/data-map reload");
             reload.join();
-            try { RecipeSmoke.verify(server); }
+            try { IntegrationSmoke.verify(player); RecipeSmoke.verify(server); }
             catch (AssertionError error) { helper.fail(error.getMessage()); }
         });
     }
