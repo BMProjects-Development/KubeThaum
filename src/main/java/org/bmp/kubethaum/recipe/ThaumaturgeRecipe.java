@@ -7,6 +7,14 @@ import org.bmp.kubethaum.ThaumaturgeBinding;
 import org.bmp.kubethaum.research.ResearchJson;
 
 public final class ThaumaturgeRecipe extends KubeRecipe {
+    @Override public void serialize() {
+        super.serialize();
+        if (type.schemaType.serializerType.equals("thaumaturge:infusion")
+                && json.has("result") == json.has("catalyst_patch")) {
+            throw new IllegalArgumentException("Infusion '" + id + "' requires exactly one of result or catalyst_patch");
+        }
+    }
+
     public KubeRecipe research(String entry) { return ThaumaturgeBinding.requireResearch(this, entry); }
     public KubeRecipe research(String entry, int stage) { return ThaumaturgeBinding.requireResearch(this, entry, stage); }
 

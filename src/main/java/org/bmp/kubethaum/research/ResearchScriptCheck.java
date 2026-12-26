@@ -65,6 +65,15 @@ public final class ResearchScriptCheck {
             handlers.add(new Handler(callback, position(context)));
             return Undefined.INSTANCE;
         }));
+        var skip = function(cx, scope, (context, args) -> { skipped[0]++; return Undefined.INSTANCE; });
+        for (var name : List.of("researchUnlocked", "researchCompleted", "researchStageAdvanced", "knowledgeGained",
+                "infusionCrafted", "crucibleCrafted", "crucibleDecompose", "arcaneCraftCost", "spellCast",
+                "spellCasted", "spellEffect", "spellNode", "scriptedSpell", "spellInscribe")) {
+            researchEvents.put(cx, name, researchEvents, skip);
+        }
+        var progress = cx.newObject(scope);
+        progress.put(cx, "require", progress, skip);
+        scope.put(cx, "ThaumProgress", scope, progress);
         scope.put(cx, "ThaumaturgeEvents", scope, researchEvents);
         // Only registrations are accepted here. Game/recipe callbacks are never invoked.
         scope.put(cx, "ServerEvents", scope, new ScriptableObject() {

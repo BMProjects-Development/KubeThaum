@@ -1,6 +1,6 @@
 # KubeThaum: recipes for your modpack
 
-[Русский](recipes-ru.md) · [Research guide](guide-en.md) · [Home](../README.md)
+[Русский](recipes-ru.md) · [Research guide](guide-en.md) · [Home](../README.md) · [Data, progress and events](api-en.md)
 
 Suppose you want to turn iron into gold, make alchemy cheaper, and change
 infernal furnace bonuses. The examples below cover these tasks separately.
@@ -331,9 +331,35 @@ fields in this API and keep their native behavior.
 The Thaumatorium uses crucible recipes. The infernal furnace uses regular
 smelting recipes and the bonuses shown above. The essentia smeltery works
 with item aspects, and the centrifuge with aspect composition. They have
-no separate recipes; these scripts do not change aspect rules or smelting speed.
+no separate recipes. Set base aspects and smelter stats with [data maps](api-en.md#maps).
 
 After `/reload`, try the recipe in the game and check `kubejs/logs/server.log`
 if something goes wrong. More messages are available in `logs/latest.log`.
 `/kubethaum check` checks research and server-script syntax, but does not
 execute recipe or generated-data handlers.
+
+## Repair an item on the matrix
+
+`infusion_patch(patch, catalyst, components, aspects)` applies a data component patch to the input stack. This example resets damage. Pass a component object, an ingredient, 1–64 ingredients and a nonempty aspect cost. Use `.instability(0..100)` and `.research(id[, stage])` as for a fixed result.
+
+```js
+ServerEvents.recipes(e => {
+  e.recipes.thaumaturge.infusion_patch(
+    { 'minecraft:damage': 0 }, 'minecraft:iron_pickaxe',
+    ['minecraft:iron_ingot'], { 'thaumaturge:ordo': 2 }
+  ).instability(1).research('thaumaturge:metallurgy').id('pack:repair')
+
+  e.recipes.thaumaturge.arcane_workbench_shapeless(
+    'minecraft:packed_ice', ['minecraft:ice'], 3
+  ).showNotification(false).id('pack:freeze')
+})
+```
+
+For either workbench shape, use `.showNotification(boolean)` for the recipe unlock notification. The patch builder serializes as `thaumaturge:infusion`. Use the real type for filters. Supply exactly one of `result` and `catalyst_patch`. To edit an existing pack recipe or remove it, choose one of these operations.
+
+```js
+ServerEvents.recipes(e => {
+  e.replaceInput({ id: 'pack:repair' }, 'minecraft:iron_ingot', 'minecraft:diamond')
+  // e.remove({ id: 'pack:repair' })
+})
+```

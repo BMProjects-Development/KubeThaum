@@ -1,6 +1,6 @@
 # KubeThaum: creating your own research
 
-[Русский](guide-ru.md) · [Recipes](recipes-en.md) · [Home](../README.md)
+[Русский](guide-ru.md) · [Recipes](recipes-en.md) · [Home](../README.md) · [Data, progress and events](api-en.md)
 
 Suppose your pack lets players turn iron into gold in a crucible, after
 they have studied metals. We'll add the research, give it a few requirements,
@@ -785,3 +785,7 @@ For example, `Research 'kubejs:ironworking', stage[0], field 'obtain'` points
 to the item requirement on this entry's **first** stage.
 Start with one working example and make one change at a time, so you can
 see which line affected the result.
+
+## Individual players
+
+Use the [player API](api-en.md#players) to check active requirements and change one player’s knowledge. `/kubethaum check` skips gameplay listeners and `ThaumProgress.require` callbacks. Verify them in a test world.
