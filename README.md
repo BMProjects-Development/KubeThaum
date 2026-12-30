@@ -27,6 +27,9 @@ modpack's progression, and add or rebalance magical recipes in JavaScript.
    scripts in `kubejs/server_scripts/`, and translations in `kubejs/client_scripts/`.
 3. Reopen the world to apply research. For recipe changes, run `/reload`.
 
+KubeThaum 1.4.1 supports Thaumaturge 1.1.x and 1.2.0. If you use Thaumic Tracker 1.1,
+stay on Thaumaturge 1.1.x until a compatible Tracker release is available.
+
 Start with the [Frost example](examples/standalone/08_registries) to explore data-driven content.
 
 ## Guides

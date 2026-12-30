@@ -7,6 +7,7 @@ replace that version's release files; other versions stay available.
 
 | Version | Highlights |
 | --- | --- |
+| [1.4.1](1.4.1.md) | Thaumaturge 1.2.0 support, research icon edits and single-unit aspect costs. |
 | [1.4](1.4.md) | Player progression, 14 events, registry content, data maps and catalyst patches. |
 | [1.3.1](1.3.1.md) | Item icons for Thaumonomicon tabs and easier-to-follow guides. |
 | [1.3](1.3.md) | Official Thaumaturge 1.1 support, runic augmentation recipes, and projectile progress flags. |

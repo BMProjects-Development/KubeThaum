@@ -1,8 +1,8 @@
 package org.bmp.kubethaum.research;
 
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import net.minecraft.resources.ResourceLocation;
 
 public final class ResearchJson {
@@ -37,7 +37,8 @@ public final class ResearchJson {
 
     public static void addUnique(JsonObject json, String field, String value) {
         var array = array(json, field);
-        for (var old : array) if (old.getAsString().equals(value)) return;
+        // Research icons may also be item objects with components since Thaumaturge 1.2.
+        if (array.contains(new JsonPrimitive(value))) return;
         array.add(value);
     }
 

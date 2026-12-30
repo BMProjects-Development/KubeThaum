@@ -104,7 +104,9 @@ public final class ThaumData {
                 for (var part : value.getAsJsonArray()) {
                     var entry = part.getAsJsonObject();
                     ResearchJson.id(entry.get("aspect").getAsString());
-                    ResearchJson.positive(entry.get("amount").getAsBigDecimal().intValueExact(), "amount");
+                    if (entry.has("amount")) {
+                        ResearchJson.positive(entry.get("amount").getAsBigDecimal().intValueExact(), "amount");
+                    }
                 }
             }
             case "trim_material" -> ResearchJson.id(value.getAsString());

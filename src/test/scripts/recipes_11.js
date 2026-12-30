@@ -11,6 +11,7 @@ ServerEvents.recipes(event => {
   event.replaceInput({ id: 'kubethaum:recipe_edit' }, 'minecraft:iron_ingot', 'minecraft:copper_ingot')
   event.replaceOutput({ id: 'kubethaum:recipe_edit' }, 'minecraft:gold_ingot', 'minecraft:diamond')
   event.remove({ id: 'kubethaum:recipe_removed' })
+  event.forEachRecipe({ id: 'kubethaum:infusion_edit' }, recipe => recipe.scaleAspects(3))
   event.replaceInput({ id: 'kubethaum:infusion_edit' }, 'minecraft:emerald', 'minecraft:lapis_lazuli')
   event.forEachRecipe({ id: 'kubethaum:infusion_patch' }, recipe => recipe.scaleAspects(2))
   event.replaceInput({ id: 'kubethaum:shaped_edit' }, 'minecraft:iron_ingot', 'minecraft:copper_ingot')
@@ -40,7 +41,7 @@ ServerEvents.generateData('after_mods', event => {
   })
   event.json('kubethaum:recipe/infusion_edit.json', {
     type: 'thaumaturge:infusion', catalyst: { item: 'minecraft:gold_ingot' }, components: [{ item: 'minecraft:emerald' }],
-    aspects: [{ aspect: 'thaumaturge:ordo', amount: 2 }], result: { id: 'minecraft:diamond' }, instability: 2
+    aspects: [{ aspect: 'thaumaturge:ordo' }], result: { id: 'minecraft:diamond' }, instability: 2, keep_components: true
   })
   event.json('kubethaum:recipe/infusion_patch.json', {
     type: 'thaumaturge:infusion', catalyst: { item: 'minecraft:iron_sword' }, components: [{ item: 'minecraft:emerald' }],

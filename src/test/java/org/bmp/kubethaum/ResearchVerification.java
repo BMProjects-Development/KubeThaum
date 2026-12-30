@@ -11,15 +11,23 @@ public final class ResearchVerification {
     public static void main(String[] args) {
         var initial = research("pack:base").build();
         initial.addProperty("extra_datapack_field", "preserved");
+        var icon = new JsonObject();
+        icon.addProperty("id", "minecraft:diamond_sword");
+        icon.add("components", com.google.gson.JsonParser.parseString("{\"minecraft:damage\":3}"));
+        ResearchJson.array(initial, "icons").add(icon);
         var categories = Map.of("thaumaturge:basics", CategoryBuilder.defaults());
         var event = new ResearchEventJS(Map.of("pack:base", initial), categories);
-        event.edit("pack:base").editStage(0, stage -> stage.obtain("#minecraft:planks", 3));
+        event.edit("pack:base").icon("minecraft:diamond_sword").icon("minecraft:diamond_sword")
+            .editStage(0, stage -> stage.obtain("#minecraft:planks", 3));
         event.category("pack:custom").style("thaumaturge:basics").formula("thaumaturge:ordo", 2);
         event.create("pack:new").category("pack:custom").parent("pack:base").icon("minecraft:iron_ingot")
             .stage(stage -> stage.text("Test").craftAny(new String[]{"minecraft:stone", "minecraft:cobblestone"}, 2))
             .addendum(page -> page.text("Extra").requireResearch("pack:base"));
         var result = event.finish();
         check(result.entries().get("pack:base").get("extra_datapack_field").getAsString().equals("preserved"), "edit retains unknown fields");
+        var icons = result.entries().get("pack:base").getAsJsonArray("icons");
+        check(icons.size() == 2 && icons.get(0).equals(icon)
+            && icons.get(1).getAsString().equals("minecraft:diamond_sword"), "component and plain icons coexist");
         check(!initial.getAsJsonArray("stages").get(0).getAsJsonObject().has("obtain"), "edit does not mutate source pack");
         check(result.entries().get("pack:base").getAsJsonArray("stages").get(0).getAsJsonObject()
             .getAsJsonArray("obtain").get(0).getAsJsonObject().get("items").getAsString().equals("#minecraft:planks"), "tag requirement encoding");

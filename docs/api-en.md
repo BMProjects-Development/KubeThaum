@@ -71,7 +71,7 @@ ServerEvents.generateData('after_mods', e => {
 })
 ```
 
-Each line works independently. Use positive aspect amounts, warp 1–500, champion chance 0–100, and smelter efficiency 0–1. `cycle_time` adjusts ticks, `cost` the cost multiplier and `stability` the recovery rate. Pedestals and pillar sets need native blocks. A focus map supplies limits, a golem accessory map needs an existing accessory. Holder references and tags resolve during data loading.
+Each line works independently. In `base_aspects` and `entity_aspects`, omitting `amount` gives one unit of the aspect. Use positive aspect amounts, warp 1–500, champion chance 0–100, and smelter efficiency 0–1. `cycle_time` adjusts ticks, `cost` the cost multiplier and `stability` the recovery rate. Pedestals and pillar sets need native blocks. A focus map supplies limits, a golem accessory map needs an existing accessory. Holder references and tags resolve during data loading.
 
 <a id="players"></a>
 
