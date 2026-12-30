@@ -88,10 +88,10 @@ public final class CompatibilityVerification {
             var thaumaturge = Pattern.compile("(?s)modId=\"thaumaturge\"\\s+type=\"required\"\\s+versionRange=\"([^\"]+)\"").matcher(metadata);
             check(thaumaturge.find(), "Generated metadata declares required Thaumaturge dependency");
             var thaumaturgeRange = VersionRange.createFromVersionSpec(thaumaturge.group(1));
-            for (String version : new String[]{"1.1.0", "1.1.1"}) {
+            for (String version : new String[]{"1.1.0", "1.1.1", "1.2.0", "1.2.1"}) {
                 check(thaumaturgeRange.containsVersion(new DefaultArtifactVersion(version)), "Metadata accepts Thaumaturge " + version);
             }
-            for (String version : new String[]{"1.0.2", "1.0.3", "1.2.0"}) {
+            for (String version : new String[]{"1.0.2", "1.0.3", "1.0.99", "1.3.0"}) {
                 check(!thaumaturgeRange.containsVersion(new DefaultArtifactVersion(version)), "Metadata excludes untested Thaumaturge API " + version);
             }
         }

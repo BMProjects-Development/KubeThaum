@@ -37,7 +37,9 @@ public final class ThaumaturgeRecipe extends KubeRecipe {
         var json = key.codec.encodeStart(type.event.ops.json(), costs).getOrThrow().getAsJsonArray();
         for (var element : json) {
             var entry = element.getAsJsonObject();
-            double amount = Math.ceil(entry.get("amount").getAsInt() * factor);
+            // AspectInstance.CODEC omits the default amount of one.
+            int original = entry.has("amount") ? entry.get("amount").getAsInt() : 1;
+            double amount = Math.ceil(original * factor);
             if (amount > Integer.MAX_VALUE) throw new IllegalArgumentException("Scaled aspect amount is too large");
             entry.addProperty("amount", (int) amount);
         }

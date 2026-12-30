@@ -9,6 +9,7 @@ import com.leclowndu93150.thaumaturge.content.infusion.InfusionInput;
 import com.leclowndu93150.thaumaturge.content.infusion.InfusionRunicAugmentRecipe;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -28,7 +29,13 @@ final class RecipeSmoke {
         }
         var repair = Recipe.CODEC.encodeStart(ops, get(server, "kubethaum:repair")).getOrThrow().getAsJsonObject();
         require(repair.has("catalyst_patch") && !repair.has("result") && repair.has("research"), "patch builder");
-        Recipe.CODEC.parse(ops, repair).getOrThrow();
+        var repairRecipe = (InfusionRecipe) Recipe.CODEC.parse(ops, repair).getOrThrow();
+        var pickaxe = new ItemStack(Items.IRON_PICKAXE);
+        pickaxe.setDamageValue(7);
+        var repairInput = new InfusionInput(pickaxe, List.of(new ItemStack(Items.IRON_INGOT)));
+        var repaired = repairRecipe.assemble(repairInput);
+        require(repaired.is(Items.IRON_PICKAXE) && repaired.getDamageValue() == 0 && pickaxe.getDamageValue() == 7,
+            "infusion patch repairs a copy of the catalyst");
         var freeze = Recipe.CODEC.encodeStart(ops, get(server, "kubethaum:freeze")).getOrThrow().getAsJsonObject();
         require(!freeze.get("show_notification").getAsBoolean(), "arcane options");
         var edited = (CrucibleRecipe) get(server, "kubethaum:recipe_edit");
@@ -46,6 +53,18 @@ final class RecipeSmoke {
         var infusion = (InfusionRecipe) get(server, "kubethaum:infusion_edit");
         var infusionJson = Recipe.CODEC.encodeStart(ops, infusion).getOrThrow().getAsJsonObject();
         require(infusionJson.get("instability").getAsInt() == 2 && infusionJson.getAsJsonArray("components").toString().contains("lapis_lazuli"), "infusion edits");
+        require(infusion.aspects().totalAmount() == 3, "scaling an implicit aspect amount");
+        var version = KubeThaumSmoke.thaumaturgeVersion();
+        if (version.getMinorVersion() >= 2) {
+            require(infusionJson.get("keep_components").getAsBoolean(), "preserve keep_components during edits");
+            var catalyst = new ItemStack(Items.GOLD_INGOT);
+            var name = net.minecraft.network.chat.Component.literal("Test catalyst");
+            catalyst.set(DataComponents.CUSTOM_NAME, name);
+            var upgrade = new InfusionInput(catalyst, List.of(new ItemStack(Items.LAPIS_LAZULI)));
+            var result = infusion.assemble(upgrade);
+            require(result.is(Items.DIAMOND) && name.equals(result.get(DataComponents.CUSTOM_NAME)),
+                "infusion keeps catalyst components");
+        }
         var arcane = (ArcaneCraftingRecipe) get(server, "kubejs:gold_from_redstone");
         var arcaneJson = Recipe.CODEC.encodeStart(ops, arcane).getOrThrow().getAsJsonObject();
         require(arcaneJson.getAsJsonArray("crystals").isEmpty(), "default empty crystals");
@@ -88,7 +107,7 @@ final class RecipeSmoke {
         require(runicEdit.scaledAspects(chestplate).entries().getFirst().amount() == 6
             && runicEdit.researchGate().orElseThrow().entry().toString().equals("kubejs:basic_metallurgy"), "runic aspect and research edits");
         Recipe.CODEC.parse(ops, Recipe.CODEC.encodeStart(ops, runicEdit).getOrThrow()).getOrThrow();
-        System.out.println("KubeThaum: recipes and furnace data verified against Thaumaturge 1.1");
+        System.out.println("KubeThaum: recipes and furnace data verified against Thaumaturge " + version);
     }
     private static Recipe<?> get(MinecraftServer server, String id) {
         return server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Identifier.parse(id))).orElseThrow().value();

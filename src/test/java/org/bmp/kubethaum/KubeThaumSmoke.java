@@ -1,5 +1,6 @@
 package org.bmp.kubethaum;
 
+import com.google.gson.JsonParser;
 import com.leclowndu93150.thaumaturge.api.capability.KnowledgeAccess;
 import com.leclowndu93150.thaumaturge.api.recipe.ResearchGate;
 import com.leclowndu93150.thaumaturge.api.recipe.ResearchGated;
@@ -32,10 +33,16 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import org.apache.maven.artifact.versioning.ArtifactVersion;
+import org.bmp.kubethaum.research.ResearchBuilder;
 
 @EventBusSubscriber(modid = KubeThaum.ID)
 public final class KubeThaumSmoke extends GameTestInstance {
     public KubeThaumSmoke(TestData<Holder<TestEnvironmentDefinition<?>>> data) { super(data); }
+
+    static ArtifactVersion thaumaturgeVersion() {
+        return net.neoforged.fml.ModList.get().getModContainerById("thaumaturge").orElseThrow().getModInfo().getVersion();
+    }
 
     @SubscribeEvent public static void register(RegisterGameTestsEvent event) {
         if (!Boolean.getBoolean("kubethaum.smokeTest")) return;
@@ -98,6 +105,20 @@ public final class KubeThaumSmoke extends GameTestInstance {
         var ops = RegistryOps.create(JsonOps.INSTANCE, registries);
         var json = ResearchEntry.CODEC.encodeStart(ops, basic).getOrThrow();
         var decoded = ResearchEntry.CODEC.parse(ops, json).getOrThrow();
+        if (thaumaturgeVersion().getMinorVersion() >= 2) {
+            var entry = json.getAsJsonObject().deepCopy();
+            var icons = JsonParser.parseString("""
+                [{"id":"minecraft:diamond_sword","components":{"minecraft:damage":3}}]
+                """).getAsJsonArray();
+            entry.add("icons", icons);
+            var original = icons.get(0).deepCopy();
+            var changed = new ResearchBuilder("pack:icons", entry).icon("minecraft:book").build();
+            var nativeEntry = ResearchEntry.CODEC.parse(ops, changed).getOrThrow();
+            var savedIcons = ResearchEntry.CODEC.encodeStart(ops, nativeEntry).getOrThrow().getAsJsonObject().getAsJsonArray("icons");
+            if (savedIcons.size() != 2 || !original.equals(savedIcons.get(0)) || !"minecraft:book".equals(savedIcons.get(1).getAsString())) {
+                helper.fail("Native icon codec lost components during edit"); return;
+            }
+        }
         if (decoded.stages().size() != basic.stages().size()) { helper.fail("Native codec roundtrip failed"); return; }
         var recipe = helper.getLevel().getServer().getRecipeManager()
             .byKey(ResourceKey.create(Registries.RECIPE, Identifier.parse("kubejs:gold_from_iron"))).orElseThrow().value();

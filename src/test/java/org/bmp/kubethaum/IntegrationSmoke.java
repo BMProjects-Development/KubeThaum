@@ -142,7 +142,8 @@ public final class IntegrationSmoke {
         var target = SpellTarget.origin(player);
         var effect = bus.post(new SpellEffectEvent(context, target, 1));
         check(effect.isCanceled() && effect.power() == 2, "effect");
-        check(bus.post(new SpellNodeEvent(context, List.of(target))).isCanceled(), "node");
+        var node = bus.post(new SpellNodeEvent(context, List.of(target)));
+        check(node.isCanceled() && node.targets().isEmpty(), "node cancellation and target filtering");
         check(bus.post(new ScriptedSpellEvent("pack:ice", context, List.of(target), 1)).stopped(), "scripted");
         check(!bus.post(new ScriptedSpellEvent("pack:other", context, List.of(target), 1)).stopped(), "target");
         var summary = new SpellSummary(1, 1, 1, 1, Map.of(), 1, 0, 0, 1, 1, 1, List.of());
